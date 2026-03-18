@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語 第18章 · 暗記カード</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #121212;  /* dark background */
+            font-family: 'Segoe UI', 'Noto Sans', system-ui, Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            margin: 0;
+            color: #e0e0e0;
+        }
+
+        .card {
+            max-width: 800px;
+            width: 100%;
+            background: #1e1e1e;
+            border-radius: 2.5rem;
+            padding: 2rem 2rem 2.2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7), 0 0 0 1px #333;
+            transition: all 0.2s;
+        }
+
+        .title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid #333;
+            padding-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            color: #f0f0f0;
+        }
+
+        h1 span {
+            font-weight: 300;
+            color: #aaa;
+            font-size: 1.4rem;
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: #2a2a2a;
+            border-radius: 3rem;
+            padding: 0.25rem;
+            border: 1px solid #3f3f3f;
+        }
+
+        .mode-btn {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            background: transparent;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            color: #b0b0b0;
+            transition: 0.2s;
+        }
+
+        .mode-btn.active {
+            background: #4a6fa5;
+            color: white;
+        }
+
+        .quiz-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 320px;
+        }
+
+        .prompt {
+            font-size: 3.5rem;
+            font-weight: 500;
+            margin: 1.5rem 0 1rem;
+            text-align: center;
+            word-break: break-word;
+            color: #fff;
+            line-height: 1.3;
+        }
+
+        .answer-section {
+            width: 100%;
+            background: #252525;
+            border-radius: 2rem;
+            padding: 1.8rem 1.8rem 1.5rem;
+            margin: 1rem 0 1.5rem;
+            border-left: 6px solid #4a6fa5;
+        }
+
+        .meaning {
+            font-size: 1.6rem;
+            font-weight: 450;
+            color: #d6e6ff;
+            margin-bottom: 1rem;
+        }
+
+        .sentence-box {
+            background: #1c1c1c;
+            padding: 1.2rem 1.2rem;
+            border-radius: 1.2rem;
+            border: 1px solid #3a3a3a;
+        }
+
+        .sentence-jp {
+            font-size: 1.4rem;
+            margin-bottom: 0.3rem;
+            color: #c9e0ff;
+        }
+
+        .sentence-en {
+            font-size: 1rem;
+            color: #b0b0b0;
+            font-style: italic;
+            border-top: 1px dashed #3d3d3d;
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1.8rem 0 0.8rem;
+        }
+
+        .feedback-btn {
+            border: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.2s;
+            min-width: 120px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            border: 1px solid #3b3b3b;
+        }
+
+        .feedback-btn:active { transform: scale(0.96); }
+
+        .hard-btn { background: #b34a4a; color: white; }
+        .unsure-btn { background: #b58f4a; color: white; }
+        .easy-btn { background: #2d6a4f; color: white; }
+
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .view-answer-btn {
+            background: #3a3a3a;
+            border: 1px solid #5a5a5a;
+            color: #d6d6d6;
+            padding: 0.7rem 2rem;
+            border-radius: 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .view-answer-btn:hover {
+            background: #4a4a4a;
+            color: white;
+        }
+
+        .progress-indicator {
+            font-size: 0.95rem;
+            color: #888;
+        }
+
+        .info-text {
+            color: #6f8eb3;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* hidden until answer revealed */
+        .hidden-section {
+            display: none;
+        }
+
+        .visible-section {
+            display: block;
+        }
+
+        hr {
+            border: 0.5px solid #333;
+            margin: 1.5rem 0 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="card" id="flashcardApp">
+    <div class="title-bar">
+        <h1>📘 第18章 <span>Minna no Nihongo 2nd Ed.</span></h1>
+        <div class="mode-toggle">
+            <button class="mode-btn" id="modeJpEn" data-mode="jp">日本語 → English</button>
+            <button class="mode-btn" id="modeEnJp" data-mode="en">English → 日本語</button>
+        </div>
+    </div>
+
+    <!-- main quiz area -->
+    <div class="quiz-area">
+        <div class="prompt" id="promptDisplay">???</div>
+
+        <!-- answer block (hidden until 'view answer') -->
+        <div id="answerRevealBlock" class="answer-section hidden-section">
+            <div class="meaning" id="answerMeaning"></div>
+            <div class="sentence-box">
+                <div class="sentence-jp" id="sampleJp"></div>
+                <div class="sentence-en" id="sampleEn"></div>
+            </div>
+        </div>
+
+        <!-- feedback buttons (hidden until answer shown) -->
+        <div id="feedbackRow" class="feedback-buttons hidden-section">
+            <button class="feedback-btn hard-btn" data-difficulty="hard">むずかしい Hard</button>
+            <button class="feedback-btn unsure-btn" data-difficulty="unsure">ちょっと不安 Not Sure</button>
+            <button class="feedback-btn easy-btn" data-difficulty="easy">簡単 Easy</button>
+        </div>
+
+        <div class="action-row">
+            <button class="view-answer-btn" id="viewAnswerBtn">View Answer</button>
+            <span class="progress-indicator" id="wordCountDisplay">📇 <span id="remainingCounter">0</span> cards left</span>
+        </div>
+        <div class="info-text" id="modeHint">🔁 間隔反復: むずかしい=3語, 不安=7語, 簡単=25語</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- Minna no Nihongo Ch.18 vocabulary (増補) ----------
+        const vocabData = [
+            { jp: "うたう", en: "sing", sentenceJp: "カラオケでよくうたいます。", sentenceEn: "I often sing at karaoke." },
+            { jp: "ひく", en: "play (instrument)", sentenceJp: "ギターをひくことができます。", sentenceEn: "I can play the guitar." },
+            { jp: "のぼる", en: "climb", sentenceJp: "富士山にのぼりたいです。", sentenceEn: "I want to climb Mt. Fuji." },
+            { jp: "あらう", en: "wash", sentenceJp: "毎朝、顔をあらいます。", sentenceEn: "I wash my face every morning." },
+            { jp: "ならう", en: "learn", sentenceJp: "ピアノをならっています。", sentenceEn: "I am learning piano." },
+            { jp: "かける", en: "wear (glasses)", sentenceJp: "めがねをかけています。", sentenceEn: "I am wearing glasses." },
+            { jp: "ふとる", en: "gain weight", sentenceJp: "最近ふとりました。", sentenceEn: "I gained weight recently." },
+            { jp: "やせる", en: "lose weight", sentenceJp: "やせたいです。", sentenceEn: "I want to lose weight." },
+            { jp: "すう", en: "smoke (tobacco)", sentenceJp: "たばこをすわないでください。", sentenceEn: "Please don't smoke." },
+            { jp: "つくる", en: "make, cook", sentenceJp: "手づくりでケーキをつくりました。", sentenceEn: "I made a homemade cake." },
+            { jp: "しゅみ", en: "hobby", sentenceJp: "しゅみはサッカーをすることです。", sentenceEn: "My hobby is playing soccer." },
+            { jp: "とくい", en: "good at", sentenceJp: "料理がとくいです。", sentenceEn: "I am good at cooking." },
+            { jp: "きらい", en: "dislike", sentenceJp: "虫がきらいです。", sentenceEn: "I dislike insects." },
+            { jp: "りょこう", en: "travel", sentenceJp: "京都へりょこうします。", sentenceEn: "I will travel to Kyoto." },
+            { jp: "おんがく", en: "music", sentenceJp: "クラシックおんがくが好きです。", sentenceEn: "I like classical music." },
+            { jp: "えいが", en: "movie", sentenceJp: "えいがを見るのが好きです。", sentenceEn: "I like watching movies." },
+            { jp: "スポーツ", en: "sports", sentenceJp: "スポーツの中でサッカーがいちばん好きです。", sentenceEn: "Among sports, I like soccer the most." },
+            { jp: "やきゅう", en: "baseball", sentenceJp: "やきゅうのルールがわかりません。", sentenceEn: "I don't understand baseball rules." },
+            { jp: "ダンス", en: "dance", sentenceJp: "ダンスをするのは楽しいです。", sentenceEn: "Dancing is fun." }
+        ];
+
+        // ---------- SRS core ----------
+        class SRSCard {
+            constructor(item) {
+                this.item = item;           // original vocab object
+                this.interval = 3;           // default: moderate (unsure?), will be overwritten per first scheduling.
+                // but we treat first appearance as 'new', the first answer sets real interval.
+                this.dueIndex = 0;            // position in queue (managed externally)
+            }
+        }
+
+        // state
+        let cards = [];                       // array of SRSCard
+        let currentCardIndex = 0;              // index of card currently shown (in cards array)
+        let answerVisible = false;             // whether answer panel is shown
+        let currentMode = 'jp';                 // 'jp' or 'en'
+
+        // UI elements
+        const promptDisplay = document.getElementById('promptDisplay');
+        const answerRevealBlock = document.getElementById('answerRevealBlock');
+        const feedbackRow = document.getElementById('feedbackRow');
+        const answerMeaning = document.getElementById('answerMeaning');
+        const sampleJp = document.getElementById('sampleJp');
+        const sampleEn = document.getElementById('sampleEn');
+        const viewAnswerBtn = document.getElementById('viewAnswerBtn');
+        const remainingSpan = document.getElementById('remainingCounter');
+        const modeJpBtn = document.getElementById('modeJpEn');
+        const modeEnBtn = document.getElementById('modeEnJp');
+        const modeHint = document.getElementById('modeHint');
+
+        // helper: shuffle (Fisher-Yates)
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // initialise deck: create cards from vocab, random order, all intervals start at 3 (but first answer will replace)
+        function initDeck() {
+            const rawCards = vocabData.map(item => new SRSCard(item));
+            cards = shuffleArray(rawCards);
+            // initial due order = just the shuffled array (index 0 is first)
+            for (let i = 0; i < cards.length; i++) {
+                cards[i].dueIndex = i;
+            }
+            currentCardIndex = 0;
+            answerVisible = false;
+        }
+
+        // get current card
+        function currentCard() {
+            return cards[currentCardIndex];
+        }
+
+        // resort cards based on interval logic (simple scheduling)
+        // after answering, we remove card from current position, compute new dueIndex (shift ahead)
+        // then reinsert maintaining dueIndex order.
+        function rescheduleCurrent(difficulty) {
+            if (!currentCard()) return;
+
+            // determine interval step based on difficulty
+            let intervalStep;
+            if (difficulty === 'hard') intervalStep = 3;       // むずかしい: every 3 words
+            else if (difficulty === 'unsure') intervalStep = 7; // 不安: every 7 words
+            else intervalStep = 25;                              // 簡単: every 25 words
+
+            // remove current card from array
+            const [removedCard] = cards.splice(currentCardIndex, 1);
+
+            // calculate new position: we want it to appear after 'intervalStep' cards from now.
+            // Since we removed one card, the 'currentIndex' now points to the next card (or end).
+            // new position = currentIndex + (intervalStep - 1)  (because we removed one, currentIndex already shifted)
+            // but clamp within array length.
+            let newPos = currentCardIndex + (intervalStep - 1);
+            if (newPos >= cards.length) newPos = cards.length;  // insert at end
+
+            // re-insert at newPos (if cards empty, newPos=0)
+            cards.splice(newPos, 0, removedCard);
+
+            // after insertion, currentCardIndex remains pointing to the next card (which is now at currentCardIndex).
+            // if the deck empty edge, ensure index valid.
+            if (cards.length === 0) {
+                // no cards left, but this should not happen (vocab list non-empty)
+                return;
+            }
+            if (currentCardIndex >= cards.length) currentCardIndex = 0;
+        }
+
+        // update UI based on current card and visibility
+        function render() {
+            const card = currentCard();
+            if (!card) return;
+
+            // set prompt text according to mode
+            if (currentMode === 'jp') {
+                promptDisplay.textContent = card.item.jp;
+            } else {
+                promptDisplay.textContent = card.item.en;
+            }
+
+            // answer area: always fill with data (hidden/visible controlled by class)
+            answerMeaning.textContent = (currentMode === 'jp') ? card.item.en : card.item.jp;
+            sampleJp.textContent = `📌 ${card.item.sentenceJp}`;
+            sampleEn.textContent = `🔹 ${card.item.sentenceEn}`;
+
+            // toggle visibility
+            if (answerVisible) {
+                answerRevealBlock.classList.remove('hidden-section');
+                answerRevealBlock.classList.add('visible-section');
+                feedbackRow.classList.remove('hidden-section');
+                feedbackRow.classList.add('visible-section');
+                viewAnswerBtn.style.opacity = '0.5';
+                viewAnswerBtn.disabled = true;
+            } else {
+                answerRevealBlock.classList.add('hidden-section');
+                answerRevealBlock.classList.remove('visible-section');
+                feedbackRow.classList.add('hidden-section');
+                feedbackRow.classList.remove('visible-section');
+                viewAnswerBtn.style.opacity = '1';
+                viewAnswerBtn.disabled = false;
+            }
+
+            // remaining counter
+            remainingSpan.textContent = cards.length;
+        }
+
+        // proceed after feedback: hide answer, move to next card (already scheduled)
+        function handleFeedback(difficulty) {
+            if (!answerVisible) return; // only if answer shown
+
+            rescheduleCurrent(difficulty);
+
+            // after rescheduling, currentCardIndex may point to next card. If we removed the last card and array not empty, good.
+            if (cards.length === 0) {
+                // theoretically no cards left? but we always have vocab. reinit just in case.
+                initDeck();
+            }
+
+            answerVisible = false;
+            render();
+        }
+
+        // event listeners
+        viewAnswerBtn.addEventListener('click', () => {
+            if (!answerVisible && cards.length > 0) {
+                answerVisible = true;
+                render();
+            }
+        });
+
+        // feedback buttons
+        document.querySelectorAll('.feedback-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const difficulty = e.currentTarget.getAttribute('data-difficulty'); // 'hard', 'unsure', 'easy'
+                handleFeedback(difficulty);
+            });
+        });
+
+        // mode toggle
+        modeJpBtn.addEventListener('click', () => {
+            if (currentMode === 'jp') return;
+            currentMode = 'jp';
+            modeJpBtn.classList.add('active');
+            modeEnBtn.classList.remove('active');
+            // re-render prompt
+            render();
+        });
+
+        modeEnBtn.addEventListener('click', () => {
+            if (currentMode === 'en') return;
+            currentMode = 'en';
+            modeEnBtn.classList.add('active');
+            modeJpBtn.classList.remove('active');
+            render();
+        });
+
+        // initialise everything
+        initDeck();
+        // set active mode UI
+        modeJpBtn.classList.add('active');
+        modeEnBtn.classList.remove('active');
+        answerVisible = false;
+        render();
+
+        // extra safety: if we run out of cards (never happens), reset
+        // (not needed but friendly)
+    })();
+</script>
+</body>
+</html>
